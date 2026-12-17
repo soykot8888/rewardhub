@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RewardHub – Earn Rewards</title>
+<!-- Inline SVG Favicon: Royal blue gift box with golden ribbon & bow -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='gBox' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232b8cff'/%3E%3Cstop offset='100%25' stop-color='%230b3fbf'/%3E%3C/linearGradient%3E%3ClinearGradient id='gGold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffe169'/%3E%3Cstop offset='55%25' stop-color='%23ffaa1d'/%3E%3Cstop offset='100%25' stop-color='%23e86f00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2306122e'/%3E%3Crect x='10' y='26' width='44' height='26' rx='4' fill='url(%23gBox)'/%3E%3Crect x='8' y='21' width='48' height='9' rx='3' fill='%231e6bff'/%3E%3Crect x='27' y='21' width='10' height='31' fill='url(%23gGold)'/%3E%3Crect x='8' y='24' width='48' height='3.5' fill='url(%23gGold)'/%3E%3Cpath d='M32 22 C24 8 11 11 15 20 C17 24 26 22 32 22Z' fill='url(%23gGold)'/%3E%3Cpath d='M32 22 C40 8 53 11 49 20 C47 24 38 22 32 22Z' fill='url(%23gGold)'/%3E%3Ccircle cx='32' cy='21' r='4.5' fill='%23ffaa1d' stroke='%23ffe169' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+  /* Color Scheme & Design Tokens */
+  :root {
+    --bg: #06122e;
+    --panel: #0d1f4a;
+    --panel2: #13296a;
+    --line: #1f3a85;
+    --text: #eef3ff;
+    --muted: #93a6d6;
+    --p1: #1e6bff;
+    --p2: #3d8bff;
+    --gold: #ff9a1f;
+    --gold2: #ffb11f;
+    --green: #5df2a6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font-family: inherit; }
+
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* 1) Sticky Top Navigation Bar */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(6, 18, 46, .92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 70px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .brand svg { display: block; flex-shrink: 0; }
+  .bname { font-weight: 900; letter-spacing: -.5px; }
+  .bname b { color: var(--gold); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .nav-links a {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: .95rem;
+    transition: color .15s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-ghost {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line);
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: .9rem;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .btn-ghost:hover { border-color: var(--p2); background: var(--panel2); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold2), #ff7a18);
+    color: #06122e;
+    border: none;
+    padding: 9px 20px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: .9rem;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255, 154, 31, .3);
+    transition: transform .15s, filter .15s;
+  }
+  .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+  .btn-blue {
+    background: linear-gradient(135deg, var(--p1), var(--p2));
+    color: #fff;
+    border: none;
+    padding: 12px 26px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(30, 107, 255, .35);
+    transition: transform .15s, filter .15s;
+  }
+  .btn-blue:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+  .burger {
+    display: none;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    width: 40px;
+    height: 40px;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+
+  /* 3) Live Activity / Recent Payouts Ticker */
+  .ticker-wrap {
+    background: #08173b;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    padding: 10px 0;
+  }
+  .ticker-track {
+    display: flex;
+    gap: 14px;
+    width: max-content;
+    animation: marquee 32s linear infinite;
+  }
+  .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .tick-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: .82rem;
+    white-space: nowrap;
+  }
+  .tick-item .t-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+  .tick-item b { color: var(--text); }
+  .tick-item .t-amt { color: var(--green); font-weight: 800; }
+  .tick-item .t-src { color: var(--muted); }
+
+  /* 2) Hero Section */
+  .hero {
+    padding: 48px 0 36px;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto auto 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 900px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(30, 107, 255, .22), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 154, 31, .14);
+    border: 1px solid rgba(255, 154, 31, .4);
+    color: var(--gold2);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    line-height: 1.12;
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, #ffe066, var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p.lead {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 520px;
+    margin-bottom: 24px;
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .hero-logo-card {
+    background: linear-gradient(135deg, var(--panel), var(--panel2));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+  }
+  .hero-logo-card svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 14px;
+  }
+
+  /* Live Stats Strip */
+  .stats-strip {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .stat-ico {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+    background: linear-gradient(135deg, rgba(30, 107, 255, .28), rgba(255, 154, 31, .2));
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .stat-card b { display: block; font-size: 1.45rem; font-weight: 800; color: var(--text); }
+  .stat-card small { color: var(--muted); font-size: .85rem; }
+
+  /* Generic Section Styling */
+  section.block { padding: 40px 0; scroll-margin-top: 76px; }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .sec-head h2 { font-size: 1.55rem; font-weight: 800; }
+  .sec-head p { color: var(--muted); font-size: .92rem; }
+
+  /* 4) How It Works 3-Step Cards */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .step-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px;
+    position: relative;
+    transition: transform .2s, border-color .2s;
+  }
+  .step-card:hover { transform: translateY(-3px); border-color: var(--p2); }
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--p1), var(--p2));
+    font-weight: 800;
+    font-size: .95rem;
+    margin-bottom: 14px;
+  }
+  .step-card h3 { font-size: 1.15rem; margin-bottom: 6px; }
+  .step-card p { color: var(--muted); font-size: .9rem; }
+
+  /* 5) Featured Top Offers Rail & Explore Grid */
+  .earn-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .search {
+    flex: 1;
+    min-width: 220px;
+    max-width: 380px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-size: .95rem;
+  }
+  .search::placeholder { color: var(--muted); }
+  .search:focus { outline: 2px solid var(--p1); border-color: transparent; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 15px;
+    cursor: pointer;
+    font-size: .85rem;
+    font-weight: 600;
+    transition: all .15s;
+  }
+  .chip:hover { color: var(--text); border-color: var(--p2); }
+  .chip.on { background: var(--p1); border-color: var(--p1); color: #fff; }
+
+  .rail {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 26px;
+    scroll-snap-type: x proximity;
+  }
+  .rail::-webkit-scrollbar { height: 6px; }
+  .rail::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+
+  .tcard {
+    flex: 0 0 235px;
+    scroll-snap-align: start;
+    border-radius: 18px;
+    padding: 18px;
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #fff;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .tcard:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0, 0, 0, .3); }
+  .tcard .emoji { font-size: 2rem; }
+  .tcard h4 { font-size: 1.05rem; margin: 6px 0 2px; line-height: 1.3; }
+  .tcard small { opacity: .9; font-size: .82rem; }
+  .tcard .pay {
+    align-self: flex-start;
+    background: rgba(0, 0, 0, .28);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: .85rem;
+    margin-top: 10px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+  .ocard {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color .2s, transform .2s;
+  }
+  .ocard:hover { border-color: var(--p1); transform: translateY(-3px); }
+  .oico {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+  }
+  .ocard h4 { font-size: 1rem; line-height: 1.3; }
+  .ocard p { color: var(--muted); font-size: .86rem; flex: 1; }
+  .orow { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  .reward { color: var(--green); font-weight: 800; font-size: 1.08rem; }
+  .go {
+    background: linear-gradient(135deg, var(--p1), var(--p2));
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: .85rem;
+    border: none;
+    cursor: pointer;
+    transition: filter .15s;
+  }
+  .go:hover { filter: brightness(1.1); }
+  .empty { color: var(--muted); text-align: center; padding: 30px; }
+
+  /* 6) Offerwall Partners */
+  .partners {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .pcard {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, transform .2s;
+  }
+  .pcard:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .pcard .pl {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    margin: 0 auto 12px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 1.4rem;
+    color: #fff;
+  }
+  .pcard b { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+  .pcard small { color: var(--muted); font-size: .85rem; }
+
+  /* 7) Cashout Methods Showcase */
+  .cashout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+  }
+  .mcard {
+    background: linear-gradient(145deg, var(--panel), var(--panel2));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: border-color .2s, transform .2s;
+  }
+  .mcard:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .mcard .m-ico { font-size: 2rem; }
+  .mcard h3 { font-size: 1.15rem; }
+  .mcard small { color: var(--muted); font-size: .86rem; }
+  .mcard .m-min {
+    margin-top: 6px;
+    align-self: flex-start;
+    background: rgba(93, 242, 166, .12);
+    color: var(--green);
+    border: 1px solid rgba(93, 242, 166, .3);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+  }
+
+  /* 8) FAQ Accordion */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 820px;
+  }
+  .faq-item {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .faq-q {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--text);
+    border: none;
+    padding: 18px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .faq-q span.ico { color: var(--gold); font-size: 1.2rem; transition: transform .2s; }
+  .faq-item.open .faq-q span.ico { transform: rotate(45deg); }
+  .faq-a {
+    display: none;
+    padding: 0 20px 18px;
+    color: var(--muted);
+    font-size: .92rem;
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* 9) Footer */
+  footer {
+    border-top: 1px solid var(--line);
+    background: #040d22;
+    padding: 28px 0;
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+  .foot-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .foot-links a:hover { color: var(--text); }
+
+  /* Interactive Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 9, 24, .78);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 440px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+    animation: popIn .18s ease-out;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(.94) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-head h3 { font-size: 1.2rem; }
+  .modal-close {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .modal-body { color: var(--muted); font-size: .94rem; margin-bottom: 20px; }
+  .modal-body .highlight {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 12px;
+    color: var(--text);
+  }
+  .form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .form-field label { font-size: .85rem; color: var(--text); font-weight: 600; }
+  .form-field input {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: .95rem;
+  }
+  .form-field input:focus { outline: 2px solid var(--p1); border-color: transparent; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-sec {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--panel2);
+    border: 1px solid var(--p1);
+    color: var(--text);
+    padding: 12px 18px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
+    font-size: .9rem;
+    z-index: 70;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .stats-strip { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: 70px;
+      left: 0;
+      right: 0;
+      background: #08173b;
+      border-bottom: 1px solid var(--line);
+      flex-direction: column;
+      padding: 18px 20px;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .nav-links.open { display: flex; }
+    .burger { display: grid; place-items: center; }
+  }
+  @media (max-width: 520px) {
+    .nav-actions .btn-ghost { display: none; }
+    .hero { padding: 30px 0 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1) Sticky Top Navigation Bar -->
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="RewardHub">
+      <!-- Inline SVG Brand Icon -->
+      <svg width="44" height="34" viewBox="0 0 64 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="nbBox" x1="8" y1="20" x2="48" y2="46" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#38a0ff"/>
+            <stop offset="1" stop-color="#0a39b8"/>
+          </linearGradient>
+          <linearGradient id="nbGold" x1="10" y1="6" x2="54" y2="42" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#ffe77a"/>
+            <stop offset="0.55" stop-color="#ffaa1d"/>
+            <stop offset="1" stop-color="#eb7100"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="28" cy="39" rx="20" ry="6" fill="#1e6bff" opacity="0.38"/>
+        <rect x="11" y="24" width="34" height="19" rx="3.5" fill="url(#nbBox)" stroke="#4cb5ff" stroke-width="0.9"/>
+        <rect x="9" y="19" width="38" height="8" rx="2.5" fill="#1e6bff" stroke="#6cc8ff" stroke-width="0.9"/>
+        <rect x="24" y="19" width="8" height="24" fill="url(#nbGold)"/>
+        <rect x="9" y="21.5" width="38" height="3" fill="url(#nbGold)"/>
+        <path d="M28 19.5C21 7 10 9.5 13.5 17C15.5 21 23 19.5 28 19.5Z" fill="url(#nbGold)" stroke="#fff1a6" stroke-width="0.7"/>
+        <path d="M28 19.5C35 7 46 9.5 42.5 17C40.5 21 33 19.5 28 19.5Z" fill="url(#nbGold)" stroke="#fff1a6" stroke-width="0.7"/>
+        <circle cx="28" cy="18.5" r="3.6" fill="#ff9a1f" stroke="#ffe77a" stroke-width="1"/>
+        <path d="M44 17C58 15 62 27 53 35" stroke="url(#nbGold)" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M45 24L57 30.5L51.5 32.5L49.5 38L45 24Z" fill="#eef3ff" stroke="#06122e" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+      <span class="bname">Reward<b>Hub</b></span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="#earn">Earn</a>
+      <a href="#offers">Offers</a>
+      <a href="#cashout">Cashout</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="btn-ghost" id="loginBtn" type="button">Login</button>
+      <button class="btn-gold" id="signupBtn" type="button">Sign Up</button>
+      <button class="burger" id="burger" type="button" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- 3) Live Activity / Recent Payouts Ticker -->
+<div class="ticker-wrap" aria-label="Live recent payouts">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<main id="top">
+  <!-- 2) High-Impact Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="hero-badge">⚡ Fast Payouts • Free to Join</span>
+          <h1>Get Paid to Play Games, Complete <span>Offers &amp; Surveys</span></h1>
+          <p class="lead">Join RewardHub to turn your free time into real cash, crypto, and gift cards. Pick an offer, finish the steps, and withdraw fast.</p>
+          <div class="hero-cta">
+            <a class="btn-blue" href="#earn">Start Earning Now</a>
+            <button class="btn-ghost" id="heroCashoutBtn" type="button">View Cashout Methods</button>
+          </div>
+        </div>
+
+        <div class="hero-logo-card">
+          <!-- Detailed Inline SVG Showcase Logo -->
+          <svg viewBox="0 0 600 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RewardHub – Click Earn Grow">
+            <defs>
+              <linearGradient id="hlBg" x1="0" y1="0" x2="600" y2="220" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#071a49"/>
+                <stop offset="0.5" stop-color="#051335"/>
+                <stop offset="1" stop-color="#082463"/>
+              </linearGradient>
+              <radialGradient id="hlGlow" cx="50%" cy="42%" r="42%">
+                <stop stop-color="#1e6bff" stop-opacity="0.65"/>
+                <stop offset="1" stop-color="#1e6bff" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="hlBox" x1="210" y1="62" x2="380" y2="128" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2da0ff"/>
+                <stop offset="0.55" stop-color="#135ce5"/>
+                <stop offset="1" stop-color="#072b8a"/>
+              </linearGradient>
+              <linearGradient id="hlGold" x1="210" y1="18" x2="390" y2="125" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#fff08a"/>
+                <stop offset="0.45" stop-color="#ffc11f"/>
+                <stop offset="1" stop-color="#f27405"/>
+              </linearGradient>
+              <linearGradient id="hlSilver" x1="0" y1="120" x2="0" y2="180" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ffffff"/>
+                <stop offset="0.55" stop-color="#e3ecff"/>
+                <stop offset="1" stop-color="#9fb4dc"/>
+              </linearGradient>
+              <linearGradient id="hlHub" x1="360" y1="120" x2="560" y2="182" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ffe047"/>
+                <stop offset="0.5" stop-color="#ff9a1f"/>
+                <stop offset="1" stop-color="#e85d04"/>
+              </linearGradient>
+              <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000" flood-opacity="0.5"/>
+              </filter>
+            </defs>
+
+            <rect width="600" height="220" rx="18" fill="url(#hlBg)" stroke="#1f3a85" stroke-width="1.5"/>
+            <path d="M0 32 C65 18 110 0 155 0 L195 0 C130 22 65 44 0 58Z" fill="url(#hlGold)" opacity="0.88"/>
+            <path d="M600 185 C530 202 475 212 425 220 L515 220 C550 212 580 202 600 194Z" fill="url(#hlGold)" opacity="0.82"/>
+            <circle cx="300" cy="86" r="115" fill="url(#hlGlow)"/>
+
+            <g fill="#ffcf33" opacity="0.95">
+              <path d="M188 76 L160 66 L163 75 L188 80Z"/>
+              <path d="M196 58 L178 40 L186 35 L199 54Z"/>
+              <path d="M412 76 L440 66 L437 75 L412 80Z"/>
+              <path d="M404 58 L422 40 L414 35 L401 54Z"/>
+            </g>
+
+            <g filter="url(#softShadow)">
+              <path d="M222 86 L378 86 L370 124 L230 124Z" fill="url(#hlBox)" stroke="#4cb6ff" stroke-width="1"/>
+              <path d="M210 66 L300 54 L390 66 L386 86 L214 86Z" fill="#1e6bff" stroke="#76cfff" stroke-width="1.2"/>
+              <path d="M214 66 L300 76 L386 66" stroke="#a6e2ff" stroke-width="1.5" opacity="0.75"/>
+              <path d="M286 60 L314 60 L312 124 L288 124Z" fill="url(#hlGold)"/>
+              <path d="M214 73 L386 73 L384 82 L216 82Z" fill="url(#hlGold)"/>
+              <path d="M298 61 C268 18 218 28 232 54 C242 70 278 65 298 61Z" fill="url(#hlGold)" stroke="#fff3ad" stroke-width="1.4"/>
+              <path d="M302 61 C332 18 382 28 368 54 C358 70 322 65 302 61Z" fill="url(#hlGold)" stroke="#fff3ad" stroke-width="1.4"/>
+              <rect x="290" y="48" width="20" height="16" rx="6" fill="#ffaa1d" stroke="#fff3ad" stroke-width="1.5"/>
+            </g>
+
+            <path d="M396 82 C495 62 562 96 516 146 C504 159 485 166 468 170 C495 148 518 118 486 98 C462 84 426 84 396 82Z" fill="url(#hlGold)" filter="url(#softShadow)"/>
+
+            <g transform="translate(454, 102)" filter="url(#softShadow)">
+              <g stroke="#e6f0ff" stroke-width="2.5" stroke-linecap="round">
+                <line x1="-2" y1="-8" x2="-6" y2="-16"/>
+                <line x1="8" y1="-10" x2="10" y2="-18"/>
+                <line x1="-10" y1="2" x2="-18" y2="2"/>
+              </g>
+              <path d="M0 0 L38 18 L21 24 L15 41 Z" fill="#071a49" stroke="#eef3ff" stroke-width="4" stroke-linejoin="round"/>
+            </g>
+
+            <g filter="url(#softShadow)">
+              <text x="58" y="170" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="68" font-weight="900" font-style="italic" letter-spacing="-2.5" fill="url(#hlSilver)">Reward</text>
+              <polygon points="88,136 90.6,142.2 97.2,142.8 92.2,147 93.7,153.4 88,149.9 82.3,153.4 83.8,147 78.8,142.8 85.4,142.2" fill="#06122e"/>
+              <text x="352" y="170" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="68" font-weight="900" font-style="italic" letter-spacing="-2" fill="url(#hlHub)">Hub</text>
+            </g>
+
+            <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="700" font-style="italic" letter-spacing="1">
+              <line x1="86" y1="195" x2="162" y2="195" stroke="#c8d8f8" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+              <text x="180" y="201" fill="#eef3ff">Click</text>
+              <circle cx="246" cy="195" r="4.5" fill="#ffaa1d"/>
+              <text x="266" y="201" fill="#eef3ff">Earn</text>
+              <circle cx="328" cy="195" r="4.5" fill="#ffaa1d"/>
+              <text x="348" y="201" fill="#eef3ff">Grow</text>
+              <line x1="422" y1="195" x2="498" y2="195" stroke="#c8d8f8" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Live Stats Strip -->
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-ico">💰</div>
+          <div><b>$142,850+</b><small>Total Paid to Members</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico">🔥</div>
+          <div><b>500+</b><small>Active Offers &amp; Surveys</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico">⚡</div>
+          <div><b>17 mins</b><small>Average Payout Time</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4) How It Works 3-Step Cards -->
+  <section class="block" id="leaderboard">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <h2>How It Works</h2>
+          <p>Start earning in three simple steps.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Choose an Offer</h3>
+          <p>Browse games, apps, finance sign-ups, and quick surveys tailored to your device.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Complete Tasks</h3>
+          <p>Follow the simple instructions on the offer card and get credited automatically once verified.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Cash Out Instantly</h3>
+          <p>Redeem your balance via PayPal, Crypto, Visa, or popular Gift Cards with low minimums.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5) Interactive Earn / Explore Offers Section -->
+  <section class="block" id="earn">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <h2>🔥 Featured Top Offers</h2>
+          <p>Highest-paying offers handpicked today.</p>
+        </div>
+      </div>
+      <div class="rail" id="topOffers"></div>
+
+      <div class="sec-head" id="offers">
+        <h2>Explore Offers</h2>
+      </div>
+      <div class="earn-controls">
+        <input class="search" id="search" type="search" placeholder="Search offers…" aria-label="Search offers">
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="grid" id="offerGrid"></div>
+      <p class="empty" id="empty" hidden>No offers match your search.</p>
+    </div>
+  </section>
+
+  <!-- 6) Offerwall Partners Grid -->
+  <section class="block" id="partners">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <h2>🤝 Offerwall Partners</h2>
+          <p>Unlock hundreds of extra tasks from trusted partners.</p>
+        </div>
+      </div>
+      <div class="partners" id="partnerList"></div>
+    </div>
+  </section>
+
+  <!-- 7) Cashout / Withdrawal Methods Showcase -->
+  <section class="block" id="cashout">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <h2>💸 Cashout Methods</h2>
+          <p>Withdraw your earnings fast with zero hassle.</p>
+        </div>
+      </div>
+      <div class="cashout-grid" id="cashoutGrid"></div>
+    </div>
+  </section>
+
+  <!-- 8) Simple FAQ Accordion -->
+  <section class="block" id="faq">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <h2>Frequently Asked Questions</h2>
+          <p>Everything you need to know about earning on RewardHub.</p>
+        </div>
+      </div>
+      <div class="faq-list" id="faqList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 9) Footer -->
+<footer>
+  <div class="container foot-inner">
+    <span>© RewardHub</span>
+    <div class="foot-links">
+      <a href="#earn">Earn</a>
+      <a href="#offers">Offers</a>
+      <a href="#cashout">Cashout</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Interactive Modal -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Title</h3>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DEMO = {
+    offers: [
+      { id: 1, title: 'Install & Play Puzzle Quest', cat: 'Games', reward: 2.50, emoji: '🎮', c: ['#ff9a1f', '#ff6a00'], desc: 'Install the game and reach level 10.' },
+      { id: 2, title: 'Open a Crypto Wallet', cat: 'Finance', reward: 8.00, emoji: '🪙', c: ['#00b4d8', '#1e6bff'], desc: 'Sign up and verify your account.' },
+      { id: 3, title: 'Complete a Quick Survey', cat: 'Surveys', reward: 0.80, emoji: '📝', c: ['#1e6bff', '#6a5cff'], desc: 'Share your opinion in 5 minutes.' },
+      { id: 4, title: 'Start a Free Trial', cat: 'Apps', reward: 3.20, emoji: '📱', c: ['#2bb0ff', '#1e6bff'], desc: 'Register for a 7-day free trial.' },
+      { id: 5, title: 'Shopping Sign-up Bonus', cat: 'Shopping', reward: 1.40, emoji: '🛍️', c: ['#ffb11f', '#ff7a18'], desc: 'Create an account on the store.' },
+      { id: 6, title: 'Reach Level 5 – Empire Wars', cat: 'Games', reward: 5.75, emoji: '⚔️', c: ['#ffc300', '#ff8c1a'], desc: 'Install and reach level 5.' },
+      { id: 7, title: 'Verify Your Email Offer', cat: 'Apps', reward: 0.35, emoji: '✉️', c: ['#3d8bff', '#27d3c3'], desc: 'Confirm your email on the partner site.' },
+      { id: 8, title: 'Mobile Banking Sign-up', cat: 'Finance', reward: 6.10, emoji: '🏦', c: ['#0b3fbf', '#2bb0ff'], desc: 'Open an account with the partner app.' }
+    ],
+    partners: [
+      { name: 'Adlexy', tag: '500+ offers', c: ['#1e6bff', '#ff9a1f'] },
+      { name: 'Partner Wall 2', tag: 'Coming soon', c: ['#2bb0ff', '#1e6bff'] },
+      { name: 'Partner Wall 3', tag: 'Coming soon', c: ['#00b4d8', '#1e6bff'] },
+      { name: 'Partner Wall 4', tag: 'Coming soon', c: ['#ff9a1f', '#ff6a00'] }
+    ],
+    payouts: [
+      { user: 'Rahim K.', amount: 12.50, method: 'PayPal' },
+      { user: 'Sarah M.', amount: 8.00, method: 'Crypto' },
+      { user: 'Tanvir A.', amount: 25.00, method: 'Visa' },
+      { user: 'Nusrat J.', amount: 5.75, method: 'Gift Card' },
+      { user: 'Alex P.', amount: 16.40, method: 'PayPal' },
+      { user: 'Mehedi H.', amount: 10.20, method: 'Crypto' }
+    ],
+    methods: [
+      { name: 'PayPal', icon: '🅿️', min: '$5.00 Min', desc: 'Fast cash transfers directly to your PayPal account.' },
+      { name: 'Crypto', icon: '🪙', min: '$2.00 Min', desc: 'Withdraw in USDT, BTC, or LTC with low fees.' },
+      { name: 'Visa', icon: '💳', min: '$10.00 Min', desc: 'Virtual prepaid Visa cards accepted worldwide.' },
+      { name: 'Gift Cards', icon: '🎁', min: '$5.00 Min', desc: 'Amazon, Google Play, Steam, and more instant codes.' }
+    ],
+    faqs: [
+      { q: 'How do I earn rewards on RewardHub?', a: 'Simply create a free account, pick any offer or survey from our Explore section, complete the required steps, and receive your reward once verified.' },
+      { q: 'How long do payouts take?', a: 'Most withdrawals are processed within minutes, with an average payout time of around 17 minutes depending on the selected method.' },
+      { q: 'What is the minimum cashout amount?', a: 'Minimum withdrawal starts at just $2.00 for Crypto and $5.00 for PayPal and Gift Cards.' },
+      { q: 'Is RewardHub free to use?', a: 'Yes! Joining RewardHub and completing offers is 100% free.' }
+    ]
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var grad = function (c) { return 'linear-gradient(135deg,' + c[0] + ',' + c[1] + ')'; };
+  var money = function (n) { return '$' + Number(n).toFixed(2); };
+
+  // XSS-safe DOM helper using textContent
+  function el(tag, cls, text, style) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    if (style) e.style.cssText = style;
+    return e;
+  }
+
+  var state = { cat: 'All', q: '' };
+  var toastTimer = null;
+
+  function showToast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2800);
+  }
+
+  function openModal(title, bodyContent, buttons) {
+    $('modalTitle').textContent = title;
+    var body = $('modalBody');
+    body.textContent = '';
+    if (typeof bodyContent === 'string') {
+      body.textContent = bodyContent;
+    } else if (bodyContent) {
+      body.appendChild(bodyContent);
+    }
+    var actions = $('modalActions');
+    actions.textContent = '';
+    (buttons || [{ label: 'Close', cls: 'btn-sec', onClick: closeModal }]).forEach(function (b) {
+      var btn = el('button', b.cls || 'btn-sec', b.label);
+      btn.type = 'button';
+      btn.addEventListener('click', b.onClick || closeModal);
+      actions.appendChild(btn);
+    });
+    $('modalBackdrop').classList.add('open');
+  }
+
+  function closeModal() {
+    $('modalBackdrop').classList.remove('open');
+  }
+
+  $('modalClose').addEventListener('click', closeModal);
+  $('modalBackdrop').addEventListener('click', function (e) {
+    if (e.target === $('modalBackdrop')) closeModal();
+  });
+
+  function openOfferModal(o) {
+    var wrap = el('div');
+    wrap.appendChild(el('p', '', o.desc));
+    var box = el('div', 'highlight');
+    box.appendChild(el('div', '', 'Category: ' + o.cat));
+    box.appendChild(el('div', '', 'Reward: ' + money(o.reward), 'color:#5df2a6;font-weight:800;margin-top:4px;font-size:1.1rem'));
+    wrap.appendChild(box);
+    openModal(o.emoji + ' ' + o.title, wrap, [
+      { label: 'Cancel', cls: 'btn-sec', onClick: closeModal },
+      {
+        label: 'Start Offer',
+        cls: 'btn-gold',
+        onClick: function () {
+          closeModal();
+          showToast('Opening "' + o.title + '" (demo mode).');
+        }
+      }
+    ]);
+  }
+
+  function openAuthModal(mode) {
+    var wrap = el('div');
+    var emailF = el('div', 'form-field');
+    emailF.appendChild(el('label', '', 'Email'));
+    var emailIn = el('input'); emailIn.type = 'email'; emailIn.placeholder = 'you@example.com';
+    emailF.appendChild(emailIn);
+    wrap.appendChild(emailF);
+
+    var passF = el('div', 'form-field');
+    passF.appendChild(el('label', '', 'Password'));
+    var passIn = el('input'); passIn.type = 'password'; passIn.placeholder = '••••••••';
+    passF.appendChild(passIn);
+    wrap.appendChild(passF);
+
+    openModal(mode === 'login' ? 'Login to RewardHub' : 'Create Free Account', wrap, [
+      { label: 'Cancel', cls: 'btn-sec', onClick: closeModal },
+      {
+        label: mode === 'login' ? 'Login' : 'Sign Up',
+        cls: 'btn-gold',
+        onClick: function () {
+          closeModal();
+          showToast(mode === 'login' ? 'Logged in (demo preview).' : 'Account created (demo preview).');
+        }
+      }
+    ]);
+  }
+
+  function openCashoutModal(m) {
+    var wrap = el('div');
+    wrap.appendChild(el('p', '', m.desc));
+    var box = el('div', 'highlight');
+    box.appendChild(el('div', '', 'Method: ' + m.icon + ' ' + m.name, 'font-weight:700'));
+    box.appendChild(el('div', '', 'Minimum: ' + m.min, 'color:#5df2a6;font-weight:700;margin-top:4px'));
+    wrap.appendChild(box);
+    openModal('Cashout via ' + m.name, wrap, [
+      { label: 'Close', cls: 'btn-sec', onClick: closeModal },
+      {
+        label: 'Withdraw (Demo)',
+        cls: 'btn-gold',
+        onClick: function () {
+          closeModal();
+          showToast('Cashout preview for ' + m.name + ' selected.');
+        }
+      }
+    ]);
+  }
+
+  function renderTicker() {
+    var track = $('tickerTrack');
+    track.textContent = '';
+    var list = DEMO.payouts.concat(DEMO.payouts);
+    list.forEach(function (p) {
+      var item = el('div', 'tick-item');
+      item.appendChild(el('span', 't-dot'));
+      item.appendChild(el('b', '', p.user));
+      item.appendChild(el('span', 't-amt', money(p.amount)));
+      item.appendChild(el('span', 't-src', 'via ' + p.method));
+      track.appendChild(item);
+    });
+  }
+
+  function renderTop() {
+    var box = $('topOffers');
+    box.textContent = '';
+    DEMO.offers.slice().sort(function (a, b) { return b.reward - a.reward; }).slice(0, 5).forEach(function (o) {
+      var card = el('div', 'tcard', undefined, 'background:' + grad(o.c));
+      var top = el('div');
+      top.appendChild(el('div', 'emoji', o.emoji));
+      top.appendChild(el('h4', '', o.title));
+      top.appendChild(el('small', '', o.cat));
+      card.appendChild(top);
+      card.appendChild(el('span', 'pay', 'Earn ' + money(o.reward)));
+      card.addEventListener('click', function () { openOfferModal(o); });
+      box.appendChild(card);
+    });
+  }
+
+  function renderChips() {
+    var cats = ['All'];
+    DEMO.offers.forEach(function (o) { if (cats.indexOf(o.cat) < 0) cats.push(o.cat); });
+    var box = $('chips');
+    box.textContent = '';
+    cats.forEach(function (c) {
+      var b = el('button', 'chip' + (c === state.cat ? ' on' : ''), c);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        state.cat = c;
+        renderChips();
+        renderGrid();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderGrid() {
+    var box = $('offerGrid');
+    box.textContent = '';
+    var q = state.q.toLowerCase();
+    var list = DEMO.offers.filter(function (o) {
+      return (state.cat === 'All' || o.cat === state.cat) &&
+             (!q || (o.title + ' ' + o.cat).toLowerCase().indexOf(q) >= 0);
+    });
+    $('empty').hidden = list.length > 0;
+    list.forEach(function (o) {
+      var card = el('div', 'ocard');
+      card.appendChild(el('div', 'oico', o.emoji, 'background:' + grad(o.c)));
+      card.appendChild(el('h4', '', o.title));
+      card.appendChild(el('p', '', o.desc));
+      var row = el('div', 'orow');
+      row.appendChild(el('span', 'reward', money(o.reward)));
+      var go = el('button', 'go', 'Start');
+      go.type = 'button';
+      go.addEventListener('click', function () { openOfferModal(o); });
+      row.appendChild(go);
+      card.appendChild(row);
+      box.appendChild(card);
+    });
+  }
+
+  function renderPartners() {
+    var box = $('partnerList');
+    box.textContent = '';
+    DEMO.partners.forEach(function (p) {
+      var c = el('div', 'pcard');
+      c.appendChild(el('div', 'pl', p.name.charAt(0), 'background:' + grad(p.c)));
+      c.appendChild(el('b', '', p.name));
+      c.appendChild(el('small', '', p.tag));
+      c.addEventListener('click', function () {
+        openModal(p.name, p.tag === 'Coming soon'
+          ? 'This offerwall partner is coming soon.'
+          : p.name + ' provides ' + p.tag + '. Connect your live API key to activate.');
+      });
+      box.appendChild(c);
+    });
+  }
+
+  function renderCashout() {
+    var box = $('cashoutGrid');
+    box.textContent = '';
+    DEMO.methods.forEach(function (m) {
+      var card = el('div', 'mcard');
+      card.appendChild(el('div', 'm-ico', m.icon));
+      card.appendChild(el('h3', '', m.name));
+      card.appendChild(el('small', '', m.desc));
+      card.appendChild(el('span', 'm-min', m.min));
+      card.addEventListener('click', function () { openCashoutModal(m); });
+      box.appendChild(card);
+    });
+  }
+
+  function renderFaq() {
+    var box = $('faqList');
+    box.textContent = '';
+    DEMO.faqs.forEach(function (f) {
+      var item = el('div', 'faq-item');
+      var qBtn = el('button', 'faq-q');
+      qBtn.type = 'button';
+      qBtn.appendChild(el('span', '', f.q));
+      qBtn.appendChild(el('span', 'ico', '+'));
+      qBtn.addEventListener('click', function () { item.classList.toggle('open'); });
+      item.appendChild(qBtn);
+      item.appendChild(el('div', 'faq-a', f.a));
+      box.appendChild(item);
+    });
+  }
+
+  $('loginBtn').addEventListener('click', function () { openAuthModal('login'); });
+  $('signupBtn').addEventListener('click', function () { openAuthModal('signup'); });
+  $('heroCashoutBtn').addEventListener('click', function () {
+    document.getElementById('cashout').scrollIntoView({ behavior: 'smooth' });
+  });
+  $('burger').addEventListener('click', function () {
+    $('navLinks').classList.toggle('open');
+  });
+  $('navLinks').addEventListener('click', function (e) {
+    if (e.target.closest('a')) $('navLinks').classList.remove('open');
+  });
+  $('search').addEventListener('input', function (e) {
+    state.q = e.target.value.trim();
+    renderGrid();
+  });
+
+  renderTicker();
+  renderTop();
+  renderChips();
+  renderGrid();
+  renderPartners();
+  renderCashout();
+  renderFaq();
+})();
+</script>
+</body>
+</html>
