@@ -478,6 +478,7 @@
     color: #fff;
   }
   .pcard b { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+  .rewardtym-logo { box-shadow: 0 0 18px rgba(111, 43, 238, .3); border: 1px solid rgba(160, 120, 255, .55); }
   .pcard small { color: var(--muted); font-size: .85rem; }
 
   /* 7) Cashout Methods Showcase */
@@ -1008,6 +1009,7 @@
     ],
     partners: [
       { name: 'Adlexy', tag: '500+ offers', c: ['#1e6bff', '#ff9a1f'] },
+      { name: 'RewardTym', tag: 'Offerwall Partner', c: ['#5b20e8', '#8b35ff'] },
       { name: 'Partner Wall 2', tag: 'Coming soon', c: ['#2bb0ff', '#1e6bff'] },
       { name: 'Partner Wall 3', tag: 'Coming soon', c: ['#00b4d8', '#1e6bff'] },
       { name: 'Partner Wall 4', tag: 'Coming soon', c: ['#ff9a1f', '#ff6a00'] }
@@ -1231,7 +1233,12 @@
     box.textContent = '';
     DEMO.partners.forEach(function (p) {
       var c = el('div', 'pcard');
-      c.appendChild(el('div', 'pl', p.name.charAt(0), 'background:' + grad(p.c)));
+      if (p.name === 'RewardTym') {
+        var logo = el('div', 'pl rewardtym-logo', 'R', 'background:linear-gradient(135deg,#4d17d9,#8b35ff);font-weight:900;font-style:italic;');
+        c.appendChild(logo);
+      } else {
+        c.appendChild(el('div', 'pl', p.name.charAt(0), 'background:' + grad(p.c)));
+      }
       c.appendChild(el('b', '', p.name));
       c.appendChild(el('small', '', p.tag));
       c.addEventListener('click', function () {
