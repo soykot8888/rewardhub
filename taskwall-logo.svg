@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="64" viewBox="0 0 272 64" role="img" aria-labelledby="title">
+<title id="title">TaskWall</title>
+<rect width="272" height="64" fill="#000"/>
+<path d="M30 3 55 8v20c0 15-10 26-25 33C15 54 5 43 5 28V8z" fill="#087fd3"/>
+<path d="M30 12 46 15v13c0 10-6 18-16 23-10-5-16-13-16-23V15z" fill="#159be9"/>
+<path d="M27 22h6v14h-6z" fill="#053a70"/>
+<circle cx="30" cy="42" r="3" fill="#053a70"/>
+<text x="69" y="45" fill="#168bd5" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="900" letter-spacing="-1">TASKWALL</text>
+</svg>
