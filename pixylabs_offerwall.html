@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixyLabs Offerwall — RewardHubb</title>
+<style>
+:root{color-scheme:dark;--bg:#06122e;--panel:#0d1f4a;--line:#1f3a85;--text:#eef3ff;--muted:#93a6d6;--blue:#3d8bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1200px;margin:auto;padding:24px 18px}.head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(1.4rem,4vw,2rem);margin:0}.muted{color:var(--muted);margin:8px 0 18px}
+a{color:#9cc4ff}.wall{width:100%;height:calc(100vh - 170px);min-height:650px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.notice{padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+<div class="head"><h1>PixyLabs Offerwall</h1><a href="/rewardhub_earn_rewards.html">← Back to RewardHubb</a></div>
+<p class="muted">Complete partner offers and earn RewardHubb points.</p>
+<div id="content" class="notice">Loading your account…</div>
+</main>
+<script>
+(function(){
+  // IMPORTANT: Inject the authenticated RewardHubb user ID from your server/session here.
+  // This static demo repository has no real login/session backend yet.
+  var userId = window.REWARDHUB_USER_ID;
+  var box = document.getElementById('content');
+  if (!userId) {
+    box.textContent = 'Offerwall setup is ready, but a logged-in user ID is not available. Connect this page to RewardHubb’s real login/session backend and set window.REWARDHUB_USER_ID securely before going live.';
+    return;
+  }
+  var frame = document.createElement('iframe');
+  frame.className = 'wall';
+  frame.title = 'PixyLabs Offerwall';
+  frame.src = 'https://offerwall.pixylabs.co?pid=688&uid=' + encodeURIComponent(String(userId));
+  frame.setAttribute('allow','clipboard-write');
+  box.replaceWith(frame);
+})();
+</script>
+</body>
+</html>
