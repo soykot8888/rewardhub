@@ -1010,7 +1010,7 @@
     ],
     partners: [
       { name: 'Adlexy', tag: '500+ offers', c: ['#1e6bff', '#ff9a1f'] },
-      { name: 'RewardTym', tag: 'Offerwall Partner', c: ['#5b20e8', '#8b35ff'] },
+      { name: 'RewardTym', tag: 'Offerwall Partner', c: ['#5b20e8', '#8b35ff'], href: '/rewardtym_offers.php', openNewTab: true },
       { name: 'Taskwall', tag: 'Offerwall Partner', c: ['#0878d1', '#25a5f4'], href: '/taskwall_offers.php' },
       { name: 'PixyLabs', tag: 'Offerwall Partner', c: ['#6338e8', '#2bb0ff'], href: '/pixylabs_offerwall.html' },
       { name: 'Partner Wall 2', tag: 'Coming soon', c: ['#2bb0ff', '#1e6bff'] },
@@ -1235,7 +1235,13 @@
     var box = $('partnerList');
     box.textContent = '';
     DEMO.partners.forEach(function (p) {
-      var c = el('div', 'pcard');
+      var c = el(p.openNewTab ? 'a' : 'div', 'pcard');
+      if (p.openNewTab) {
+        c.href = p.href;
+        c.target = '_blank';
+        c.rel = 'noopener noreferrer';
+        c.setAttribute('aria-label', 'Open RewardTym Offerwall in a new tab');
+      }
       if (p.name === 'Taskwall') {
         var taskwallLogo = el('img', 'pl taskwall-logo', undefined, 'width:100%;max-width:190px;height:auto;aspect-ratio:272 / 64;object-fit:contain;background:#000;border-radius:8px;');
         taskwallLogo.src = '/taskwall-logo.svg';
@@ -1255,7 +1261,7 @@
       c.appendChild(el('small', '', p.tag));
       c.addEventListener('click', function () {
         if (p.href) {
-          window.location.href = p.href;
+          if (!p.openNewTab) window.location.href = p.href;
           return;
         }
         openModal(p.name, p.tag === 'Coming soon'
