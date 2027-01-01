@@ -480,6 +480,7 @@
   .pcard b { display: block; font-size: 1.05rem; margin-bottom: 2px; }
   .pcard .pl.rewardtym-logo { width: 100%; max-width: 190px; height: auto; aspect-ratio: 784 / 131; object-fit: contain; background: #000; border-radius: 8px; box-shadow: 0 0 18px rgba(111, 43, 238, .3); border: 1px solid rgba(160, 120, 255, .55); }
   .pcard .pl.taskwall-logo { width: 100%; max-width: 190px; height: auto; aspect-ratio: 272 / 64; object-fit: contain; background: #000; border-radius: 8px; border: 1px solid rgba(37, 165, 244, .55); }
+  .pcard .pl.notik-logo { width: 100%; max-width: 190px; height: 56px; border-radius: 12px; object-fit: contain; background: linear-gradient(135deg, #071a36, #103b72); border: 1px solid rgba(43, 176, 255, .55); box-shadow: 0 0 18px rgba(43, 176, 255, .18); }
   .pcard small { color: var(--muted); font-size: .85rem; }
 
   /* 7) Cashout Methods Showcase */
@@ -1255,6 +1256,13 @@
         logo.alt = 'RewardTym logo';
         logo.loading = 'lazy';
         c.appendChild(logo);
+      } else if (p.name === 'Notik') {
+        var notikLogo = el('img', 'pl notik-logo');
+        var notikSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="380" height="112" viewBox="0 0 380 112"><defs><linearGradient id="n" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#43d5ff"/><stop offset="1" stop-color="#2673ff"/></linearGradient></defs><rect width="380" height="112" rx="18" fill="#071a36"/><path d="M28 78V34h17l27 28V34h18v44H73L46 50v28z" fill="url(#n)"/><text x="108" y="75" font-family="Arial,sans-serif" font-size="52" font-weight="800" letter-spacing="-2" fill="#fff">notik</text></svg>';
+        notikLogo.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(notikSvg);
+        notikLogo.alt = 'Notik logo';
+        notikLogo.loading = 'lazy';
+        c.appendChild(notikLogo);
       } else {
         c.appendChild(el('div', 'pl', p.name.charAt(0), 'background:' + grad(p.c)));
       }
